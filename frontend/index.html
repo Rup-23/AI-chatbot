@@ -1,0 +1,328 @@
+<!-- <!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Chatbot</title>
+    <style>
+        body { font-family: Arial, sans-serif; text-align: center; }
+        #chatbox { width: 50%; margin: auto; border: 1px solid #ccc; padding: 10px; height: 400px; overflow-y: auto; }
+        input { width: 80%; padding: 10px; margin-top: 10px; }
+        button { padding: 10px; }
+    </style>
+</head>
+<body>
+    <h1>AI Chatbot</h1>
+    <div id="chatbox"></div>
+    <input type="text" id="userInput" placeholder="Type a message..." />
+    <button onclick="sendMessage()">Send</button>
+
+    <script>
+        async function sendMessage() {
+            const userInput = document.getElementById("userInput").value;
+            if (!userInput) return;
+
+            // Display user message
+            const chatbox = document.getElementById("chatbox");
+            chatbox.innerHTML += `<p><b>You:</b> ${userInput}</p>`;
+
+            // Send message to backend
+            const response = await fetch("http://localhost:3000/chat", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ message: userInput })
+            });
+
+            const data = await response.json();
+
+            // Display bot's reply
+            chatbox.innerHTML += `<p><b>Bot:</b> ${data.reply}</p>`;
+            document.getElementById("userInput").value = ""; // Clear input field
+        }
+    </script>
+</body>
+</html> -->
+
+
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Chatbot</title>
+
+    <style>
+        .message {
+            max-width: 70%;
+            padding: 12px 16px;
+            border-radius: 12px;
+            line-height: 1.6;
+            font-size: 15px;
+        }
+
+        /* Markdown Styling */
+        .message p {
+            margin: 8px 0;
+        }
+
+        .message ul {
+            padding-left: 20px;
+        }
+
+        .message li {
+            margin-bottom: 5px;
+        }
+
+        .message strong {
+            font-weight: bold;
+        }
+
+        .message code {
+            background: #222;
+            color: #0f0;
+            padding: 3px 6px;
+            border-radius: 5px;
+            font-family: monospace;
+        }
+
+        .message pre {
+            background: #1e1e1e;
+            color: #fff;
+            padding: 10px;
+            border-radius: 8px;
+            overflow-x: auto;
+        }
+
+        body {
+            margin: 0;
+            font-family: "Segoe UI", sans-serif;
+            background: #f4f6f9;
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+        }
+
+        h1 {
+            text-align: center;
+            background: #4a90e2;
+            color: white;
+            padding: 15px;
+            margin: 0;
+        }
+
+        #chatbox {
+            flex: 1;
+            padding: 15px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .message {
+            max-width: 70%;
+            padding: 10px 14px;
+            border-radius: 12px;
+            line-height: 1.5;
+            word-wrap: break-word;
+        }
+
+        .user {
+            align-self: flex-end;
+            background: #4a90e2;
+            color: white;
+            border-bottom-right-radius: 4px;
+        }
+
+        .bot {
+            align-self: flex-start;
+            background: #e5e5ea;
+            color: black;
+            border-bottom-left-radius: 4px;
+        }
+
+        #inputArea {
+            display: flex;
+            padding: 10px;
+            background: white;
+            border-top: 1px solid #ccc;
+        }
+
+        #userInput {
+            flex: 1;
+            padding: 12px;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+            outline: none;
+            font-size: 16px;
+        }
+
+        button {
+            margin-left: 10px;
+            padding: 12px 18px;
+            border: none;
+            background: #4a90e2;
+            color: white;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        button:hover {
+            background: #357abd;
+        }
+    </style>
+</head>
+
+<body>
+
+    <h1>AI Chatbot</h1>
+
+    <div id="chatbox"></div>
+
+    <div id="inputArea">
+        <input type="text" id="userInput" placeholder="Type a message..." />
+        <button onclick="sendMessage()">Send</button>
+    </div>
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <!-- <script>
+        const chatbox = document.getElementById("chatbox");
+        const input = document.getElementById("userInput");
+
+        function addMessage(text, sender) {
+            const msg = document.createElement("div");
+            msg.classList.add("message", sender);
+            msg.innerHTML = marked.parse(text);
+
+            chatbox.appendChild(msg);
+            chatbox.scrollTop = chatbox.scrollHeight;
+
+            // ✅ Save to localStorage
+            const messages = JSON.parse(localStorage.getItem("chat")) || [];
+            messages.push({ text, sender });
+            localStorage.setItem("chat", JSON.stringify(messages));
+        }
+        const msg = document.createElement("div");
+        msg.classList.add("message", sender);
+        msg.innerHTML = marked.parse(text);
+        chatbox.appendChild(msg);
+
+        // Auto scroll
+        chatbox.scrollTop = chatbox.scrollHeight;
+
+
+        async function sendMessage() {
+            const userText = input.value.trim();
+            if (!userText) return;
+
+            addMessage(userText, "user");
+            input.value = "";
+
+            try {
+                const response = await fetch("http://localhost:3000/chat", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ message: userText })
+                });
+
+                const data = await response.json();
+
+                addMessage(data.reply, "bot");
+            } catch (error) {
+                addMessage("Error connecting to server", "bot");
+            }
+        }
+
+        // Enter key support
+        input.addEventListener("keypress", function (e) {
+            if (e.key === "Enter") {
+                sendMessage();
+            }
+        });
+
+        function loadChat() {
+            const messages = JSON.parse(localStorage.getItem("chat")) || [];
+
+            messages.forEach(msg => {
+                const div = document.createElement("div");
+                div.classList.add("message", msg.sender);
+                div.innerHTML = marked.parse(msg.text);
+                chatbox.appendChild(div);
+            });
+
+            chatbox.scrollTop = chatbox.scrollHeight;
+        }
+
+        // Run on page load
+        loadChat();
+    </script> -->
+
+<script>
+const chatbox = document.getElementById("chatbox");
+const input = document.getElementById("userInput");
+
+// ✅ Add Message + Save
+function addMessage(text, sender, save = true) {
+    const msg = document.createElement("div");
+    msg.classList.add("message", sender);
+    msg.innerHTML = marked.parse(text);
+
+    chatbox.appendChild(msg);
+    chatbox.scrollTop = chatbox.scrollHeight;
+
+    // Save only when needed
+    if (save) {
+        const messages = JSON.parse(localStorage.getItem("chat")) || [];
+        messages.push({ text, sender });
+        localStorage.setItem("chat", JSON.stringify(messages));
+    }
+}
+
+// ✅ Load Chat (NO duplicate saving)
+function loadChat() {
+    const messages = JSON.parse(localStorage.getItem("chat")) || [];
+
+    messages.forEach(m => {
+        addMessage(m.text, m.sender, false); // ❗ don't save again
+    });
+}
+
+// ✅ Send Message
+async function sendMessage() {
+    const userText = input.value.trim();
+    if (!userText) return;
+
+    addMessage(userText, "user");
+    input.value = "";
+
+    try {
+        const response = await fetch("http://localhost:3000/chat", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ message: userText })
+        });
+
+        const data = await response.json();
+        addMessage(data.reply, "bot");
+
+    } catch (error) {
+        addMessage("Error connecting to server", "bot");
+    }
+}
+
+// ✅ Enter key support
+input.addEventListener("keypress", function (e) {
+    if (e.key === "Enter") {
+        sendMessage();
+    }
+});
+
+// ✅ Run after DOM fully loads
+window.onload = loadChat;
+</script>
+
+</body>
+
+</html>
